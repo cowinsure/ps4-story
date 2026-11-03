@@ -1,0 +1,274 @@
+/* Layout: a fixed low-resolution game frame (night sky, blocky level, scanlines) with an arcade HUD on top;
+   stage text arrives in chunky dialogue boxes. 16-colour palette throughout (Sweetie 16). */
+.page {
+  --night: #1a1c2c;
+  --navy: #29366f;
+  --steel: #333c57;
+  --white: #f4f4f4;
+  --silver: #94b0c2;
+  --yellow: #ffcd75;
+  --orange: #ef7d57;
+  --red: #b13e53;
+  --lime: #a7f070;
+  --pixel: var(--font-press-start), "Courier New", monospace;
+  --terminal: var(--font-vt323), "Courier New", monospace;
+  position: relative;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  background: var(--night);
+  color: var(--white);
+  font: 400 24px/1.25 var(--terminal);
+  color-scheme: dark;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* every pixel of the 3D frame stays a hard square when scaled up */
+.stage canvas {
+  image-rendering: pixelated;
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(2px 2px at 12% 18%, var(--white) 98%, transparent) ,
+    radial-gradient(2px 2px at 34% 9%, var(--yellow) 98%, transparent),
+    radial-gradient(2px 2px at 58% 22%, var(--white) 98%, transparent),
+    radial-gradient(2px 2px at 76% 12%, var(--silver) 98%, transparent),
+    radial-gradient(2px 2px at 88% 30%, var(--white) 98%, transparent),
+    radial-gradient(2px 2px at 22% 36%, var(--silver) 98%, transparent),
+    linear-gradient(180deg, var(--night) 0 30%, var(--navy) 30% 55%, #3b5dc9 55% 70%, #41a6f6 70% 100%);
+}
+
+.scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.16) 0 2px, transparent 2px 4px);
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font: 400 18px/1 var(--pixel);
+}
+
+/* ---- arcade HUD */
+.hud {
+  position: fixed;
+  z-index: 3;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  left: max(16px, env(safe-area-inset-left, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  font: 400 clamp(10px, 1.3vw, 14px)/1.4 var(--pixel);
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 var(--night);
+  pointer-events: none;
+}
+
+.hud p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.coin {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  background: var(--yellow);
+  box-shadow: inset -3px -3px 0 var(--orange);
+}
+
+.of {
+  color: var(--silver);
+}
+
+.world {
+  color: var(--yellow);
+}
+
+.hearts span {
+  display: inline-block;
+  width: 14px;
+  height: 12px;
+  background: var(--red);
+  clip-path: polygon(0 25%, 25% 0, 50% 25%, 75% 0, 100% 25%, 100% 50%, 50% 100%, 0 50%);
+}
+
+/* ---- title screen */
+.title {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.small {
+  margin: 0;
+  font: 400 14px/1 var(--pixel);
+  color: var(--silver);
+  text-shadow: 2px 2px 0 var(--night);
+}
+
+.title h1 {
+  margin: 0;
+  font: 400 clamp(38px, 8vw, 92px)/1 var(--pixel);
+  color: var(--yellow);
+  text-shadow: 4px 4px 0 var(--red), 8px 8px 0 var(--night);
+  text-transform: uppercase;
+}
+
+.blink {
+  margin: 0;
+  font: 400 clamp(12px, 1.6vw, 16px)/1 var(--pixel);
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 var(--night);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---- dialogue boxes */
+.main {
+  position: relative;
+  z-index: 1;
+}
+
+.chapter {
+  min-height: 150svh;
+  display: flex;
+  align-items: center;
+  padding: 16svh max(16px, env(safe-area-inset-right, 0px)) 12svh max(16px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+.right {
+  justify-content: flex-end;
+}
+
+.box {
+  pointer-events: auto;
+  max-width: 460px;
+  width: 100%;
+  padding: 18px 20px 20px;
+  background: var(--night);
+  border: 4px solid var(--white);
+  box-shadow: 0 0 0 4px var(--night), 8px 8px 0 4px rgba(0, 0, 0, 0.45);
+}
+
+.label {
+  margin: 0 0 10px;
+  font: 400 11px/1.3 var(--pixel);
+  color: var(--yellow);
+  text-transform: uppercase;
+}
+
+.box h2 {
+  margin: 0 0 12px;
+  font: 400 clamp(16px, 2vw, 22px)/1.3 var(--pixel);
+  text-transform: uppercase;
+}
+
+.box p {
+  margin: 0 0 8px;
+}
+
+.power {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.power div {
+  padding: 6px 10px;
+  border: 2px solid var(--silver);
+  min-width: 0;
+}
+
+.power dt {
+  font: 400 9px/1.4 var(--pixel);
+  color: var(--silver);
+  text-transform: uppercase;
+}
+
+.power dd {
+  margin: 2px 0 0;
+  color: var(--lime);
+}
+
+.next {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: var(--yellow);
+  color: var(--night);
+  font: 400 13px/1 var(--pixel);
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 4px 4px 0 var(--red);
+}
+
+.next:focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: 3px;
+}
+
+/* the offer as a game's shop screen: palette colours, pixel headings */
+.offer {
+  --offer-bg: var(--night);
+  --offer-panel: var(--steel);
+  --offer-ink: var(--white);
+  --offer-muted: var(--silver);
+  --offer-line: #566c86;
+  --offer-accent: var(--yellow);
+  --offer-on-accent: var(--night);
+  --offer-display: var(--pixel);
+  --offer-price-size: clamp(30px, 3.6vw, 44px);
+  font-size: 20px;
+}
+
+.offer.offer h2 {
+  font-size: clamp(20px, 2.6vw, 30px);
+  line-height: 1.25;
+}
+
+@media (max-width: 760px) {
+  .chapter,
+  .right {
+    justify-content: center;
+  }
+  .box {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blink {
+    animation: none;
+  }
+}

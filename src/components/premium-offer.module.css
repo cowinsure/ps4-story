@@ -8,6 +8,7 @@
   --accent: var(--offer-accent, #ffd23f);
   --on-accent: var(--offer-on-accent, #000);
   --display: var(--offer-display, ui-sans-serif, system-ui, sans-serif);
+  /* --offer-price-size: a story with a very wide display face can shrink the price */
   position: relative;
   z-index: 1;
   padding: 12svh max(16px, env(safe-area-inset-right, 0px)) 14svh max(16px, env(safe-area-inset-left, 0px));
@@ -71,7 +72,7 @@
 
 .price {
   margin: 0;
-  font: 400 clamp(56px, 7vw, 88px)/0.9 var(--display);
+  font: 400 var(--offer-price-size, clamp(56px, 7vw, 88px))/0.9 var(--display);
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }

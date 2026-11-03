@@ -405,3 +405,6 @@ body:has([data-noir]) {
 body:has([data-race]) {
   background: #04050a;
 }
+body:has([data-pixel]) {
+  background: #1a1c2c;
+}
