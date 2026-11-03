@@ -662,3 +662,23 @@
 .meter {
   transition: opacity 0.3s ease;
 }
+
+/* the shop's promises, right where people pay */
+.perks {
+  margin: 22px 0 0;
+  padding: 16px 0 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.perks strong {
+  display: block;
+  color: var(--gold);
+  font: 600 18px/1.1 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

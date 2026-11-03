@@ -1,14 +1,24 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { BD_PHONE, PAYMENT_METHODS, PRODUCT, taka, type PaymentMethod } from "@/fight/product";
+import { PERKS } from "@/shop/offer";
 import styles from "./fight.module.css";
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "done"; id: string; total: number; quantity: number } | { kind: "error"; message: string };
 type Errors = Partial<Record<"name" | "phone" | "address", string>>;
 
-export default function Purchase() {
-  const [quantity, setQuantity] = useState(1);
+/** The order form, starting from the quantity a story asked for with ?qty (the "two for couch co-op" offer). */
+export function PurchaseFromUrl() {
+  const asked = Number(useSearchParams().get("qty"));
+  const quantity = Number.isInteger(asked) && asked >= 1 && asked <= PRODUCT.maxQuantity ? asked : 1;
+  return <Purchase initialQuantity={quantity} />;
+}
+
+/** `initialQuantity` comes from the page's ?qty, so a story's "two for couch co-op" link opens with 2 selected. */
+export default function Purchase({ initialQuantity = 1 }: { initialQuantity?: number }) {
+  const [quantity, setQuantity] = useState(initialQuantity);
   const [payment, setPayment] = useState<PaymentMethod>("cod");
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -76,6 +86,13 @@ export default function Purchase() {
             <li>Light bar, touch pad, built-in speaker</li>
             <li>Two rumble motors, six-axis motion sensor</li>
             <li>3.7 V, 1000 mAh rechargeable battery</li>
+          </ul>
+          <ul className={styles.perks}>
+            {PERKS.map((perk) => (
+              <li key={perk.title}>
+                <strong>{perk.title}</strong> {perk.text}
+              </li>
+            ))}
           </ul>
         </div>
 

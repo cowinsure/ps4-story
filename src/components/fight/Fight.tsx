@@ -2,11 +2,11 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { ROUNDS } from "@/fight/rounds";
 import { fight } from "@/fight/state";
 import { PRODUCT, taka } from "@/fight/product";
-import Purchase from "./Purchase";
+import Purchase, { PurchaseFromUrl } from "./Purchase";
 import styles from "./fight.module.css";
 
 const Arena = dynamic(() => import("./Arena"), {
@@ -190,7 +190,10 @@ export default function Fight() {
           </section>
         ))}
 
-        <Purchase />
+        {/* the order form reads ?qty from the URL; until it has, it shows a quantity of 1 */}
+        <Suspense fallback={<Purchase />}>
+          <PurchaseFromUrl />
+        </Suspense>
       </main>
 
       <footer className={styles.footer}>

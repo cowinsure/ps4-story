@@ -399,3 +399,6 @@ main {
 body:has([data-fight]) {
   background: #05060a;
 }
+body:has([data-noir]) {
+  background: #070707;
+}

@@ -1,0 +1,269 @@
+/* Layout: a fixed black-and-white film frame (3D desk, rain, grain, vignette); typed case cards scroll over it.
+   Everything is greyscale except the light bar's blue. */
+.page {
+  --black: #070707;
+  --paper: #e8e4da;
+  --type: #1b1a17;
+  --dim: #8a8780;
+  --blue: #3b78ff;
+  --typewriter: var(--font-typewriter), "Courier New", Courier, monospace;
+  --headline: var(--font-headline), "Arial Narrow", Impact, sans-serif;
+  position: relative;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  background: var(--black);
+  color: var(--paper);
+  font: 400 16px/1.6 var(--typewriter);
+  color-scheme: dark;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--dim);
+}
+
+/* rain on the window, falling at a slant */
+.rain {
+  position: absolute;
+  inset: -10%;
+  pointer-events: none;
+  background: repeating-linear-gradient(103deg, transparent 0 22px, rgba(255, 255, 255, 0.06) 22px 23px, transparent 23px 47px);
+  background-size: 120px 120px;
+  animation: fall 0.45s linear infinite;
+  mix-blend-mode: screen;
+}
+
+@keyframes fall {
+  to {
+    background-position: -26px 120px;
+  }
+}
+
+/* film grain: fractal noise, nudged every frame like a projector */
+.grain {
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: jitter 0.3s steps(3) infinite;
+  mix-blend-mode: overlay;
+}
+
+@keyframes jitter {
+  0% {
+    transform: translate(0, 0);
+  }
+  33% {
+    transform: translate(-3%, 2%);
+  }
+  66% {
+    transform: translate(2%, -3%);
+  }
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.85) 100%);
+}
+
+/* ---- title card */
+.title {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 0 max(20px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+.eyebrow {
+  margin: 0 0 14px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.title h1 {
+  margin: 0;
+  font: 400 clamp(72px, 14vw, 200px)/0.85 var(--headline);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--paper);
+  text-shadow: 0 0 30px rgba(0, 0, 0, 0.9);
+  text-wrap: balance;
+}
+
+.reel {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- case cards */
+.main {
+  position: relative;
+  z-index: 1;
+}
+
+.chapter {
+  min-height: 150svh;
+  display: flex;
+  align-items: center;
+  padding: 16svh max(20px, env(safe-area-inset-right, 0px)) 16svh max(20px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+.right {
+  justify-content: flex-end;
+}
+
+.card {
+  pointer-events: auto;
+  position: relative;
+  max-width: 400px;
+  width: 100%;
+  padding: 22px 24px 24px;
+  background: var(--paper);
+  color: var(--type);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+  transform: rotate(-1.2deg);
+  background-image: repeating-linear-gradient(transparent 0 27px, rgba(59, 120, 255, 0.16) 27px 28px);
+  background-position: 0 58px;
+}
+
+.right .card {
+  transform: rotate(1deg);
+}
+
+.file {
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #6b675e;
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font: 400 clamp(34px, 3.6vw, 44px)/0.95 var(--headline);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-wrap: balance;
+}
+
+.card p {
+  margin: 0 0 10px;
+}
+
+.evidence {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin: 14px 0 0;
+}
+
+.evidence div {
+  padding: 6px 8px;
+  border: 1px dashed #7d786c;
+  min-width: 0;
+}
+
+.evidence dt {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6b675e;
+}
+
+.evidence dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stamp {
+  position: absolute;
+  top: 18px;
+  right: 14px;
+  margin: 0 !important;
+  padding: 4px 10px;
+  border: 3px solid var(--blue);
+  color: var(--blue);
+  font: 400 26px/1 var(--headline);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-12deg);
+  opacity: 0.85;
+}
+
+.buy {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 11px 18px;
+  background: var(--type);
+  color: var(--paper);
+  font: 400 22px/1 var(--headline);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.buy:hover,
+.buy:focus-visible {
+  background: var(--blue);
+  outline: none;
+}
+
+@media (max-width: 700px) {
+  .chapter,
+  .right {
+    justify-content: center;
+    align-items: flex-end;
+    padding-bottom: 12svh;
+  }
+  .card {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rain,
+  .grain {
+    animation: none;
+  }
+}
+
+/* the offer closes the case in the film's own palette: greys, and the light bar's blue */
+.offer {
+  --offer-bg: #0c0c0c;
+  --offer-panel: #141414;
+  --offer-ink: var(--paper);
+  --offer-muted: #a19d94;
+  --offer-line: #2a2a2a;
+  --offer-accent: var(--blue);
+  --offer-on-accent: #fff;
+  --offer-display: var(--headline);
+  font-family: var(--typewriter);
+}
