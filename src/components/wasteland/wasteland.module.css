@@ -1,0 +1,211 @@
+/* Layout: a fixed low-res wasteland frame; field-log scraps, taped like notes, scroll over it.
+   Palette: dust, rust, ash and bone, with the light bar's blue as the only signal colour. */
+.page {
+  --ash: #1d1915;
+  --bone: #ece2cc;
+  --paper: #e3d6b8;
+  --ink: #2a2118;
+  --rust: #c2552a;
+  --dust: #c4935c;
+  --muted: #a8977c;
+  --stencil: var(--font-stencil), Impact, sans-serif;
+  --mono: var(--font-log), ui-monospace, Menlo, Consolas, monospace;
+  position: relative;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  background: var(--ash);
+  color: var(--bone);
+  font: 400 15px/1.6 var(--mono);
+  color-scheme: dark;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* the low-res frame keeps hard pixel edges when scaled up */
+.stage canvas {
+  image-rendering: pixelated;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--muted);
+}
+
+/* grit and vignette over the frame */
+.grit {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(20, 12, 6, 0.65) 100%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 3px);
+}
+
+/* ---- title */
+.title {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  display: grid;
+  align-content: end;
+  padding: 0 max(20px, env(safe-area-inset-left, 0px)) 16svh;
+  pointer-events: none;
+}
+
+.eyebrow,
+.sub {
+  margin: 0;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-size: 13px;
+  color: var(--paper);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+}
+
+.title h1 {
+  margin: 8px 0 10px;
+  font: 400 clamp(64px, 13vw, 180px)/0.86 var(--stencil);
+  text-transform: uppercase;
+  color: var(--bone);
+  text-shadow: 0 6px 30px rgba(40, 20, 8, 0.7);
+}
+
+/* ---- field-log scraps */
+.main {
+  position: relative;
+  z-index: 1;
+}
+
+.chapter {
+  min-height: 150svh;
+  display: flex;
+  align-items: center;
+  padding: 16svh max(20px, env(safe-area-inset-right, 0px)) 16svh max(20px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+.right {
+  justify-content: flex-end;
+}
+
+.card {
+  pointer-events: auto;
+  position: relative;
+  max-width: 390px;
+  width: 100%;
+  padding: 24px 22px 22px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 24px 50px rgba(15, 8, 3, 0.6);
+  transform: rotate(-1.5deg);
+  clip-path: polygon(0 2%, 4% 0, 30% 1%, 62% 0, 100% 1.5%, 99% 40%, 100% 97%, 70% 100%, 35% 98.5%, 2% 100%, 0 60%);
+}
+
+.right .card {
+  transform: rotate(1.2deg);
+}
+
+/* a strip of duct tape holding the note */
+.card::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: 96px;
+  height: 22px;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: rgba(150, 150, 150, 0.55);
+}
+
+.kicker {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #7a6447;
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font: 400 clamp(30px, 3.4vw, 40px)/0.95 var(--stencil);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.card p {
+  margin: 0 0 10px;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.facts div {
+  padding: 5px 9px;
+  border: 2px solid var(--ink);
+  min-width: 0;
+}
+
+.facts dt {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7a6447;
+}
+
+.facts dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cta {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 11px 16px 9px;
+  background: var(--rust);
+  color: var(--bone);
+  font: 400 22px/1 var(--stencil);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.cta:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* the offer as a trader's stall: ash and rust */
+.offer {
+  --offer-bg: #1d1915;
+  --offer-panel: #29231d;
+  --offer-ink: var(--bone);
+  --offer-muted: var(--muted);
+  --offer-line: #3c332a;
+  --offer-accent: var(--rust);
+  --offer-on-accent: var(--bone);
+  --offer-display: var(--stencil);
+}
+
+@media (max-width: 760px) {
+  .chapter,
+  .right {
+    justify-content: center;
+    align-items: flex-end;
+    padding-bottom: 12svh;
+  }
+  .card {
+    max-width: none;
+  }
+}

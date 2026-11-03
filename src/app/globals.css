@@ -408,3 +408,6 @@ body:has([data-race]) {
 body:has([data-pixel]) {
   background: #1a1c2c;
 }
+body:has([data-story="wasteland"]) {
+  background: #1d1915;
+}
