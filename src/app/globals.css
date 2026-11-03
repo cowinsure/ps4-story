@@ -1,49 +1,396 @@
+/* Layout: one comic page, framed as a single panel that stays put while the story's caption boxes scroll over it.
+   The 3D controller lives inside the panel; Ben-Day dots and ink borders make it read as print. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-html {
-  height: 100%;
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --paper: #f2e6c9;
+  --ink: #111111;
+  --caption: #ffe14d;
+  --pop: #e8322b;
+  --cyan: #1d9bd1;
+  --white: #fffdf6;
+  --bar: #111111;
+  --gutter: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+  --frame: clamp(10px, 2vw, 22px);
+  color-scheme: light;
 }
 
 * {
   box-sizing: border-box;
-  padding: 0;
+}
+
+html,
+body {
   margin: 0;
+  background: var(--paper);
+  color: var(--ink);
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+body {
+  font: 400 18px/1.45 var(--font-letters), "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter-r);
+  padding-block: 0;
+  overflow-x: hidden;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+/* ---- the panel the controller lives in */
+.stage {
+  position: fixed;
+  inset: calc(var(--frame) + env(safe-area-inset-top, 0px)) calc(var(--frame) + env(safe-area-inset-right, 0px))
+    calc(var(--frame) + env(safe-area-inset-bottom, 0px)) calc(var(--frame) + env(safe-area-inset-left, 0px));
+  border: 5px solid var(--ink);
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--cyan) 22%, transparent) 1.4px, transparent 1.8px) 0 0 / 9px 9px,
+    var(--white);
+  overflow: hidden;
+  z-index: 0;
+}
+
+.scene-wrap {
+  position: absolute;
+  inset: 0;
+}
+
+.scene-wrap canvas {
+  display: block;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font: 400 clamp(28px, 4vw, 44px)/1 var(--font-bangers), Impact, sans-serif;
+  letter-spacing: 0.04em;
+}
+
+/* print texture over everything in the panel, the model included */
+.dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(17, 17, 17, 0.16) 0.9px, transparent 1.3px) 0 0 / 5px 5px;
+  mix-blend-mode: multiply;
+}
+
+/* action lines for the rumble and boss pages */
+.speed {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, var(--ink) 0deg 1.2deg, transparent 1.2deg 7deg);
+  mask: radial-gradient(circle at 50% 50%, transparent 0 28%, #000 62%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.speed.on {
+  opacity: 0.18;
+}
+
+.sfx {
+  position: absolute;
+  top: 9%;
+  right: 7%;
+  margin: 0;
+  font: 400 clamp(54px, 9vw, 132px)/0.9 var(--font-bangers), Impact, sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--caption);
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 6px 6px 0 var(--ink);
+  transform: rotate(-8deg);
+  animation: pop 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.sfx-wake,
+.sfx-tension,
+.sfx-inside {
+  color: var(--bar);
+}
+
+.sfx-move,
+.sfx-tension,
+.sfx-rest {
+  right: auto;
+  left: 7%;
+  transform: rotate(6deg);
+}
+
+.sfx-tension {
+  top: auto;
+  bottom: 12%;
+}
+
+.sfx-rest {
+  color: var(--white);
+  font-size: clamp(40px, 6vw, 84px);
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.folio {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  margin: 0;
+  font: 400 20px/1 var(--font-bangers), Impact, sans-serif;
+  letter-spacing: 0.06em;
+}
+
+.folio span {
+  opacity: 0.5;
+}
+
+/* ---- cover */
+.cover {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  display: grid;
+  align-content: space-between;
+  padding: calc(var(--frame) + 28px) calc(var(--frame) + 12px) calc(var(--frame) + 28px);
+  pointer-events: none;
+}
+
+.masthead {
+  max-width: 900px;
+}
+
+.issue {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 6px 12px;
+  background: var(--ink);
+  color: var(--caption);
+  font: 400 20px/1 var(--font-bangers), Impact, sans-serif;
+  letter-spacing: 0.08em;
+  transform: rotate(-2deg);
+}
+
+.issue span {
+  color: var(--white);
+}
+
+h1 {
+  margin: 0;
+  font: 400 clamp(84px, 17vw, 230px)/0.82 var(--font-bangers), Impact, sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--caption);
+  -webkit-text-stroke: clamp(3px, 0.5vw, 6px) var(--ink);
+  paint-order: stroke fill;
+  text-shadow: clamp(6px, 1vw, 12px) clamp(6px, 1vw, 12px) 0 var(--ink);
+  text-transform: uppercase;
+}
+
+.tagline {
+  display: inline-block;
+  margin: 22px 0 0;
+  padding: 10px 14px;
+  background: var(--white);
+  border: 3px solid var(--ink);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.scroll-cue {
+  justify-self: start;
+  margin: 0;
+  font: 400 22px/1 var(--font-bangers), Impact, sans-serif;
+  letter-spacing: 0.08em;
+}
+
+/* ---- chapters: caption boxes scrolling over the panel */
+main {
+  position: relative;
+  z-index: 1;
+}
+
+.beat {
+  min-height: 150svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 40px;
+  padding: 10svh calc(var(--frame) + 16px);
+  pointer-events: none;
+}
+
+.beat.left {
+  align-items: flex-start;
+}
+
+.beat.right {
+  align-items: flex-end;
+}
+
+.caption {
+  pointer-events: auto;
+  max-width: 380px;
+  width: 100%;
+  padding: 18px 20px 20px;
+  background: var(--caption);
+  border: 3px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--ink);
+}
+
+.caption-issue {
+  margin: 0 0 6px;
+  font: 400 15px/1 var(--font-bangers), Impact, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.caption h2 {
+  margin: 0 0 10px;
+  font: 400 clamp(32px, 3.6vw, 42px)/0.95 var(--font-bangers), Impact, sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.caption p {
+  margin: 0 0 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+
+.facts div {
+  padding: 6px 9px;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  min-width: 0;
+}
+
+.facts dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.facts dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.blueprint-link {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--ink);
+  font: 400 20px/1 var(--font-bangers), Impact, sans-serif;
+  letter-spacing: 0.06em;
+}
+
+.blueprint {
+  pointer-events: auto;
+  align-self: stretch;
+  margin: 0;
+  border: 5px solid var(--ink);
+  background: var(--ink);
+  box-shadow: 9px 9px 0 var(--ink);
+}
+
+.blueprint figcaption {
+  padding: 8px 12px;
+  background: var(--cyan);
+  color: var(--white);
+  font: 400 20px/1 var(--font-bangers), Impact, sans-serif;
+  letter-spacing: 0.06em;
+  border-bottom: 3px solid var(--ink);
+}
+
+.blueprint iframe {
+  display: block;
+  width: 100%;
+  height: min(78svh, 760px);
+  border: 0;
+  background: #0b0b0b;
+}
+
+.credits {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 30svh 16px 18svh;
+  text-align: center;
+}
+
+.credits p {
+  margin: 0 auto;
+  padding: 14px 16px;
+  background: var(--white);
+  border: 3px solid var(--ink);
+  font-size: 14px;
+}
+
+.credits .the-end {
+  margin-top: 26px;
+  display: inline-block;
+  font: 400 54px/1 var(--font-bangers), Impact, sans-serif;
+  letter-spacing: 0.04em;
+  background: var(--caption);
+  box-shadow: 6px 6px 0 var(--ink);
+  transform: rotate(-3deg);
+}
+
+@media (max-width: 700px) {
+  body {
+    font-size: 16px;
+  }
+  .beat,
+  .beat.left,
+  .beat.right {
+    align-items: stretch;
+    justify-content: flex-end;
+    padding: 8svh calc(var(--frame) + 8px) 14svh;
+  }
+  .caption {
+    max-width: none;
+  }
+  .sfx {
+    top: 7%;
+  }
+  .blueprint iframe {
+    height: 70svh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sfx {
+    animation: none;
+  }
+  .speed {
+    transition: none;
   }
 }
