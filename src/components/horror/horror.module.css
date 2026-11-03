@@ -1,0 +1,217 @@
+/* Layout: a fixed low-res hallway recorded on VHS (noise, on-screen display); the tape's notes scroll over
+   it as dim green-grey cards. Near-black throughout; the light bar's blue or red is the only colour. */
+.page {
+  --black: #030303;
+  --fog: #0c0d0b;
+  --text: #c9cfc0;
+  --dim: #7d8475;
+  --line: #262a23;
+  --red: #ff2a2a;
+  --blue: #3b78ff;
+  --osd: var(--font-osd), "Courier New", monospace;
+  --body: var(--font-tape), "Courier New", monospace;
+  position: relative;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  background: var(--black);
+  color: var(--text);
+  font: 400 16px/1.6 var(--body);
+  color-scheme: dark;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.stage canvas {
+  image-rendering: pixelated;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font: 400 32px/1 var(--osd);
+  color: var(--text);
+}
+
+/* VHS noise and tracking lines */
+.noise {
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  opacity: 0.13;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: static 0.25s steps(2) infinite;
+}
+
+@keyframes static {
+  50% {
+    transform: translate(-2%, 1%);
+  }
+}
+
+.osd {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 18px);
+  left: max(22px, env(safe-area-inset-left, 0px));
+  right: max(22px, env(safe-area-inset-right, 0px));
+  display: flex;
+  justify-content: space-between;
+  font: 400 clamp(22px, 2.6vw, 32px)/1 var(--osd);
+  color: #f2f2e8;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+/* ---- title */
+.title {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 0 20px;
+  pointer-events: none;
+}
+
+.eyebrow,
+.warning {
+  margin: 0;
+  font: 400 22px/1 var(--osd);
+  letter-spacing: 0.08em;
+  color: var(--dim);
+}
+
+.title h1 {
+  margin: 0;
+  font: 400 clamp(72px, 14vw, 190px)/0.85 var(--osd);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text);
+  text-shadow: 3px 0 0 rgba(255, 42, 42, 0.55), -3px 0 0 rgba(59, 120, 255, 0.55);
+}
+
+/* ---- tape notes */
+.main {
+  position: relative;
+  z-index: 1;
+}
+
+.chapter {
+  min-height: 150svh;
+  display: flex;
+  align-items: center;
+  padding: 16svh max(20px, env(safe-area-inset-right, 0px)) 16svh max(20px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+.right {
+  justify-content: flex-end;
+}
+
+.card {
+  pointer-events: auto;
+  max-width: 380px;
+  width: 100%;
+  padding: 18px 20px 20px;
+  background: rgba(8, 9, 7, 0.86);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--red);
+}
+
+.kicker {
+  margin: 0 0 8px;
+  font: 400 20px/1 var(--osd);
+  letter-spacing: 0.06em;
+  color: var(--dim);
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font: 400 clamp(32px, 3.4vw, 40px)/0.95 var(--osd);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.card p {
+  margin: 0 0 10px;
+  color: #aeb5a5;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.facts div {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+
+.facts dt {
+  font: 400 15px/1 var(--osd);
+  color: var(--dim);
+}
+
+.facts dd {
+  margin: 3px 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cta {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 10px 14px 8px;
+  background: var(--red);
+  color: #fff;
+  font: 400 24px/1 var(--osd);
+  text-decoration: none;
+}
+
+.cta:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* the offer, lit like the hallway after the power comes back */
+.offer {
+  --offer-bg: #070806;
+  --offer-panel: #0e100c;
+  --offer-ink: var(--text);
+  --offer-muted: var(--dim);
+  --offer-line: var(--line);
+  --offer-accent: #ffd9a0;
+  --offer-on-accent: #120d06;
+  --offer-display: var(--osd);
+}
+
+@media (max-width: 760px) {
+  .chapter,
+  .right {
+    justify-content: center;
+    align-items: flex-end;
+    padding-bottom: 12svh;
+  }
+  .card {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noise {
+    animation: none;
+  }
+}

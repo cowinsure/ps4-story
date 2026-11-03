@@ -411,3 +411,6 @@ body:has([data-pixel]) {
 body:has([data-story="wasteland"]) {
   background: #1d1915;
 }
+body:has([data-story="horror"]) {
+  background: #030303;
+}
