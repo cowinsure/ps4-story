@@ -1,0 +1,387 @@
+/* Layout: a fixed chase-cam on a night circuit, with a broadcast-style timing tower top-left, start lights
+   top-centre and a dash bottom-right (pedals + speedometer). Sector cards scroll over the track. */
+.page {
+  --night: #04050a;
+  --panel: rgba(8, 10, 18, 0.9);
+  --line: #1f2433;
+  --ink: #f2f5fb;
+  --muted: #8c95aa;
+  --cyan: #19e3ff;
+  --signal: #ff2a2a;
+  --hud: var(--font-saira-condensed), "Arial Narrow", sans-serif;
+  --body: var(--font-saira), ui-sans-serif, system-ui, sans-serif;
+  position: relative;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  background: var(--night);
+  color: var(--ink);
+  font: 400 16px/1.55 var(--body);
+  color-scheme: dark;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font: 600 24px/1 var(--hud);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* speed streaks at the edges of the frame */
+.lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 7px, rgba(255, 255, 255, 0.035) 7px 8px);
+  mask: radial-gradient(ellipse at 50% 55%, transparent 40%, #000 85%);
+}
+
+/* ---- start lights */
+.lights {
+  position: fixed;
+  z-index: 3;
+  top: calc(env(safe-area-inset-top, 0px) + 18px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #0b0c10;
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+
+.lights span {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #2a0b0e;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.lights span[data-on] {
+  background: var(--signal);
+  box-shadow: 0 0 14px 2px rgba(255, 42, 42, 0.7);
+}
+
+/* ---- timing tower */
+.timing {
+  position: fixed;
+  z-index: 3;
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  left: max(16px, env(safe-area-inset-left, 0px));
+  display: flex;
+  align-items: stretch;
+  pointer-events: none;
+}
+
+.pos {
+  margin: 0;
+  padding: 6px 12px 4px;
+  background: var(--cyan);
+  color: #00121a;
+  font: 800 34px/1 var(--hud);
+  font-variant-numeric: tabular-nums;
+}
+
+.pos span {
+  font-size: 15px;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+.sector {
+  margin: 0;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 0;
+  font: 600 16px/1 var(--hud);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ---- dash */
+.dash {
+  position: fixed;
+  z-index: 3;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 12px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+
+.pedals {
+  display: flex;
+  gap: 8px;
+}
+
+.pedal {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font: 700 13px/1 var(--hud);
+  color: var(--muted);
+}
+
+.pedalTrack {
+  position: relative;
+  width: 12px;
+  height: 92px;
+  background: #151925;
+  overflow: hidden;
+}
+
+.pedalFill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #0bbbd6, var(--cyan));
+  transform: scaleY(0);
+  transform-origin: bottom;
+}
+
+.brakeFill {
+  background: linear-gradient(0deg, #b3121c, var(--signal));
+}
+
+.gauge {
+  width: 132px;
+  height: 132px;
+  overflow: visible;
+}
+
+.gaugeTrack,
+.gaugeRed {
+  fill: none;
+  stroke-width: 4;
+}
+
+.gaugeTrack {
+  stroke: #2a3142;
+}
+
+.gaugeRed {
+  stroke: var(--signal);
+}
+
+.gaugeTick {
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.gaugeLabel {
+  fill: var(--muted);
+  font: 600 7.5px var(--hud);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.needle {
+  stroke: var(--cyan);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.hub {
+  fill: var(--ink);
+}
+
+.readout {
+  display: grid;
+  justify-items: end;
+  min-width: 82px;
+}
+
+.kmh {
+  font: 800 54px/0.9 var(--hud);
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  font: 600 13px/1 var(--hud);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.gear {
+  margin-top: 8px;
+  padding: 2px 10px 0;
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  font: 800 28px/1.1 var(--hud);
+}
+
+/* ---- title */
+.title {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  display: grid;
+  align-content: end;
+  padding: 0 max(20px, env(safe-area-inset-left, 0px)) 22svh;
+  pointer-events: none;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  font: 600 16px/1 var(--hud);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.title h1 {
+  margin: 0;
+  font: 800 clamp(70px, 13vw, 190px)/0.82 var(--hud);
+  font-style: italic;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-shadow: 0 8px 40px rgba(0, 0, 0, 0.8);
+}
+
+/* ---- sector cards */
+.main {
+  position: relative;
+  z-index: 1;
+}
+
+.chapter {
+  min-height: 150svh;
+  display: flex;
+  align-items: center;
+  padding: 16svh max(20px, env(safe-area-inset-right, 0px)) 16svh max(20px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+.right {
+  justify-content: flex-end;
+}
+
+.card {
+  pointer-events: auto;
+  max-width: 400px;
+  width: 100%;
+  padding: 20px 22px 22px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--cyan);
+}
+
+.kicker {
+  margin: 0 0 6px;
+  font: 600 15px/1 var(--hud);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font: 800 clamp(36px, 4vw, 50px)/0.92 var(--hud);
+  font-style: italic;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.card p {
+  margin: 0 0 10px;
+  color: #c4cad8;
+}
+
+.telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+
+.telemetry div {
+  padding: 6px 10px;
+  background: #0b0e18;
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+
+.telemetry dt {
+  font: 600 12px/1 var(--hud);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.telemetry dd {
+  margin: 3px 0 0;
+  font: 700 18px/1 var(--hud);
+  font-variant-numeric: tabular-nums;
+}
+
+.cta {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 12px 18px 10px;
+  background: var(--cyan);
+  color: #00121a;
+  font: 800 22px/1 var(--hud);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.cta:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* the offer wears the circuit's colours: cyan on night asphalt */
+.offer {
+  --offer-bg: #070910;
+  --offer-panel: #0d1019;
+  --offer-ink: var(--ink);
+  --offer-muted: var(--muted);
+  --offer-line: var(--line);
+  --offer-accent: var(--cyan);
+  --offer-on-accent: #00121a;
+  --offer-display: var(--hud);
+}
+
+@media (max-width: 760px) {
+  .chapter,
+  .right {
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 14svh;
+  }
+  .card {
+    max-width: none;
+  }
+  .gauge {
+    width: 96px;
+    height: 96px;
+  }
+  .kmh {
+    font-size: 40px;
+  }
+  .pedalTrack {
+    height: 70px;
+  }
+  .sector {
+    display: none;
+  }
+}

@@ -189,7 +189,7 @@ body {
   color: var(--white);
 }
 
-h1 {
+.cover h1 {
   margin: 0;
   font: 400 clamp(84px, 17vw, 230px)/0.82 var(--font-bangers), Impact, sans-serif;
   letter-spacing: 0.02em;
@@ -401,4 +401,7 @@ body:has([data-fight]) {
 }
 body:has([data-noir]) {
   background: #070707;
+}
+body:has([data-race]) {
+  background: #04050a;
 }
