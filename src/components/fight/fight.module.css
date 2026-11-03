@@ -1,0 +1,664 @@
+/* Layout: the arena is a fixed 3D stage; a fighting-game HUD sits on top; round cards scroll over it;
+   the story ends on the order screen, a solid panel so the form is easy to read. */
+.page {
+  --night: #05060a;
+  --panel: #0c0f17;
+  --line: #222838;
+  --ink: #eef1f8;
+  --muted: #8d96ab;
+  --p1: #2f7bff;
+  --boss: #ff2b45;
+  --gold: #ffd23f;
+  --display: var(--font-teko), "Arial Narrow", Impact, sans-serif;
+  --body: var(--font-barlow), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  position: relative;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  color: var(--ink);
+  background: var(--night);
+  font: 400 17px/1.55 var(--body);
+  color-scheme: dark;
+}
+
+.arena {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font: 600 32px/1 var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---- HUD */
+.hud {
+  position: fixed;
+  z-index: 3;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  left: max(16px, env(safe-area-inset-left, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: clamp(10px, 2vw, 22px);
+  align-items: end;
+  pointer-events: none;
+}
+
+.fighter {
+  min-width: 0;
+}
+
+.tag {
+  margin: 0 0 4px;
+  font: 600 clamp(16px, 2vw, 22px)/1 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.right .tag {
+  text-align: right;
+}
+
+.p1,
+.cpu {
+  display: inline-block;
+  padding: 1px 6px 0;
+  margin-right: 6px;
+  background: var(--p1);
+  color: #fff;
+}
+
+.cpu {
+  margin: 0 0 0 6px;
+  background: var(--boss);
+}
+
+.health {
+  position: relative;
+  height: clamp(14px, 2vw, 20px);
+  background: #1a1d27;
+  border: 2px solid #3a4152;
+  transform: skewX(-18deg);
+  overflow: hidden;
+}
+
+.healthFill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #7fb0ff, var(--p1));
+  transform-origin: right center;
+  transition: transform 0.25s ease-out;
+}
+
+.bossHealth {
+  transform: skewX(18deg);
+}
+
+.bossHealth .healthFill {
+  background: linear-gradient(180deg, #ff8a98, var(--boss));
+  transform-origin: left center;
+}
+
+.clock {
+  margin: 0;
+  min-width: 2.2ch;
+  font: 700 clamp(40px, 5vw, 60px)/0.8 var(--display);
+  text-align: center;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 18px rgba(255, 210, 63, 0.35);
+}
+
+.meter {
+  position: fixed;
+  z-index: 3;
+  left: max(16px, env(safe-area-inset-left, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font: 600 18px/1 var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  pointer-events: none;
+}
+
+.meterTrack {
+  position: relative;
+  width: clamp(120px, 22vw, 260px);
+  height: 10px;
+  background: #1a1d27;
+  border: 2px solid #3a4152;
+  transform: skewX(-18deg);
+  overflow: hidden;
+}
+
+.meterFill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #ff9e1f, var(--gold));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.3s ease-out;
+}
+
+.combo {
+  position: fixed;
+  z-index: 3;
+  right: max(20px, env(safe-area-inset-right, 0px));
+  top: 22%;
+  margin: 0;
+  font: 700 clamp(44px, 6vw, 76px)/0.9 var(--display);
+  font-style: italic;
+  color: var(--gold);
+  text-shadow: 3px 3px 0 #000, 0 0 24px rgba(255, 210, 63, 0.4);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.combo[data-on="true"] {
+  opacity: 1;
+}
+
+/* the round callout slams in each time the round changes */
+.banner {
+  position: fixed;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  top: 15%;
+  margin: 0;
+  text-align: center;
+  font: 700 clamp(64px, 13vw, 190px)/0.85 var(--display);
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  -webkit-text-stroke: 2px #000;
+  paint-order: stroke fill;
+  text-shadow: 6px 6px 0 #000;
+  pointer-events: none;
+  animation: slam 1.6s cubic-bezier(0.2, 1.4, 0.35, 1) both;
+}
+
+.ko {
+  color: var(--boss);
+}
+
+@keyframes slam {
+  0% {
+    opacity: 0;
+    scale: 2.4;
+  }
+  18% {
+    opacity: 1;
+    scale: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.12;
+  }
+}
+
+/* ---- rounds */
+.rounds {
+  position: relative;
+  z-index: 1;
+}
+
+.round {
+  min-height: 165svh;
+  display: flex;
+  align-items: center;
+  padding: 18svh max(20px, env(safe-area-inset-right, 0px)) 18svh max(20px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+.onRight {
+  justify-content: flex-end;
+}
+
+.card {
+  pointer-events: auto;
+  max-width: 410px;
+  width: 100%;
+  padding: 22px 24px 24px;
+  background: rgba(10, 12, 19, 0.88);
+  border: 1px solid var(--line);
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+}
+
+.kicker {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 8px;
+  font: 600 17px/1 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.kicker span {
+  color: var(--gold);
+}
+
+.card h2,
+.product h2 {
+  margin: 0 0 12px;
+  font: 700 clamp(38px, 4.4vw, 54px)/0.9 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+
+.card p {
+  margin: 0 0 10px;
+  color: #c3c9d8;
+}
+
+.inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px !important;
+}
+
+.inputs kbd {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 8px;
+  border-radius: 50%;
+  background: #141826;
+  border: 2px solid #3a4152;
+  font: 700 17px/1 var(--body);
+  color: var(--ink);
+  box-shadow: inset 0 -3px 0 #000;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 16px 0 0;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+
+.stats div {
+  padding: 9px 11px;
+  background: #0a0c13;
+  min-width: 0;
+}
+
+.stats dt {
+  font: 600 14px/1 var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stats dd {
+  margin: 4px 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cta {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 12px 20px 10px;
+  background: var(--gold);
+  color: #000;
+  font: 700 24px/1 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+/* ---- the order screen */
+.buy {
+  position: relative;
+  padding: 10svh max(16px, env(safe-area-inset-right, 0px)) 14svh max(16px, env(safe-area-inset-left, 0px));
+  scroll-margin-top: 70px;
+}
+
+.shop,
+.win {
+  max-width: 1080px;
+  margin: 0 auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--gold);
+}
+
+.shop {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+
+.product {
+  padding: 30px 30px 34px;
+  border-right: 1px solid var(--line);
+  min-width: 0;
+}
+
+.finish {
+  margin: 0 0 22px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.price {
+  margin: 0;
+  font: 700 clamp(64px, 8vw, 96px)/0.85 var(--display);
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.price span {
+  font-size: 0.32em;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.includes {
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  color: #c3c9d8;
+}
+
+.includes li {
+  padding-left: 18px;
+  position: relative;
+}
+
+.includes li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 8px;
+  height: 8px;
+  background: var(--p1);
+  transform: rotate(45deg);
+}
+
+.order {
+  display: grid;
+  gap: 16px;
+  padding: 30px;
+  min-width: 0;
+}
+
+.qty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.qty legend,
+.pay legend,
+.field > span {
+  display: block;
+  margin-bottom: 6px;
+  font: 600 16px/1 var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.qty legend {
+  float: left;
+  width: 100%;
+}
+
+.qty button {
+  width: 44px;
+  height: 44px;
+  border: 2px solid #3a4152;
+  background: #141826;
+  color: var(--ink);
+  font: 600 26px/1 var(--display);
+  cursor: pointer;
+}
+
+.qty button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.qty output {
+  min-width: 2ch;
+  text-align: center;
+  font: 700 32px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  margin: 0 0 0 auto;
+  font: 600 18px/1 var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.total strong {
+  display: block;
+  font-size: 34px;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.field {
+  display: grid;
+  min-width: 0;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 11px 12px;
+  background: #080a10;
+  border: 1px solid #343b4d;
+  color: var(--ink);
+  font: inherit;
+  border-radius: 0;
+}
+
+.field input:focus,
+.field textarea:focus,
+.qty button:focus-visible,
+.place:focus-visible,
+.cta:focus-visible,
+.pay input:focus-visible + span {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.field [aria-invalid="true"] {
+  border-color: var(--boss);
+}
+
+.field em {
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 14px;
+  color: #ff8a98;
+}
+
+.pay {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pay legend {
+  width: 100%;
+}
+
+.pay label {
+  cursor: pointer;
+}
+
+.pay input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pay span {
+  display: inline-block;
+  padding: 9px 14px;
+  border: 1px solid #343b4d;
+  background: #080a10;
+  font-weight: 700;
+}
+
+.pay input:checked + span {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.formError {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--boss);
+  color: #ffc2ca;
+}
+
+.place {
+  padding: 16px 20px 13px;
+  border: 0;
+  background: var(--gold);
+  color: #000;
+  font: 700 28px/1 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+
+.place:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.win {
+  padding: 40px 30px 44px;
+  text-align: center;
+}
+
+.win h2 {
+  margin: 0 0 12px;
+  font: 700 48px/0.9 var(--display);
+  text-transform: uppercase;
+}
+
+.win p {
+  margin: 0 0 8px;
+  color: #c3c9d8;
+}
+
+.winBanner {
+  font: 700 clamp(70px, 12vw, 130px)/0.85 var(--display) !important;
+  font-style: italic !important;
+  color: var(--gold) !important;
+  text-shadow: 5px 5px 0 #000;
+}
+
+.footer {
+  position: relative;
+  z-index: 1;
+  padding: 0 20px 90px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.footer a {
+  color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  .round,
+  .onRight {
+    justify-content: center;
+    align-items: flex-end;
+    padding-bottom: 14svh;
+  }
+  .card {
+    max-width: none;
+  }
+  .shop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .product {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 24px 20px;
+  }
+  .order {
+    padding: 22px 20px 26px;
+  }
+  .combo {
+    top: auto;
+    bottom: 64px;
+  }
+  .banner {
+    top: 12%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    animation: none;
+    opacity: 0.85;
+  }
+  .healthFill,
+  .meterFill {
+    transition: none;
+  }
+}
+
+/* the order screen takes over: the fight overlays fade out */
+.page[data-shopping="true"] .banner,
+.page[data-shopping="true"] .combo,
+.page[data-shopping="true"] .meter,
+.page[data-shopping="true"] .hud {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0s 0.3s;
+}
+
+.hud,
+.meter {
+  transition: opacity 0.3s ease;
+}

@@ -394,3 +394,8 @@ main {
     transition: none;
   }
 }
+
+/* the fight page brings its own dark arena; the comic's paper and side gutter stay on the comic */
+body:has([data-fight]) {
+  background: #05060a;
+}
